@@ -10,7 +10,6 @@
 package usercommons.actions;
 
 import com.mendix.systemwideinterfaces.core.IContext;
-import com.mendix.webui.CustomJavaAction;
 import com.mendix.systemwideinterfaces.core.UserAction;
 
 public class GetAdminRole extends UserAction<java.lang.String>

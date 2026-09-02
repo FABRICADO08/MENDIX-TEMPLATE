@@ -10,7 +10,6 @@
 package usercommons.actions;
 
 import com.mendix.systemwideinterfaces.core.IContext;
-import com.mendix.webui.CustomJavaAction;
 import usercommons.implementation.common.RandomPasswordGenerator;
 import com.mendix.systemwideinterfaces.core.UserAction;
 

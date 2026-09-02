@@ -24,7 +24,6 @@ import com.mendix.systemwideinterfaces.core.IMendixIdentifier;
 import com.mendix.systemwideinterfaces.core.IMendixObject;
 import com.mendix.systemwideinterfaces.core.meta.IMetaObject;
 import com.mendix.systemwideinterfaces.core.meta.IMetaPrimitive;
-import com.mendix.webui.CustomJavaAction;
 import system.proxies.Language;
 import system.proxies.TimeZone;
 import system.proxies.User;
