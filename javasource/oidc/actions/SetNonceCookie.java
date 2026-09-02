@@ -16,20 +16,22 @@ import com.mendix.m2ee.api.IMxRuntimeResponse;
 import com.mendix.systemwideinterfaces.MendixRuntimeException;
 import javax.servlet.http.HttpServletResponse;
 import com.mendix.m2ee.api.IMxRuntimeRequest;
-import io.netty.handler.codec.http.cookie.CookieHeaderNames;
 import static oidc.implementation.CookieUtil.*;
 
 public class SetNonceCookie extends UserAction<java.lang.Void>
 {
 	private final java.lang.String nonce;
+	private final java.lang.String state;
 
 	public SetNonceCookie(
 		IContext context,
-		java.lang.String _nonce
+		java.lang.String _nonce,
+		java.lang.String _state
 	)
 	{
 		super(context);
 		this.nonce = _nonce;
+		this.state = _state;
 	}
 
 	@java.lang.Override
@@ -46,10 +48,7 @@ public class SetNonceCookie extends UserAction<java.lang.Void>
 
 		IMxRuntimeRequest request= requestOptional.get();
 		IMxRuntimeResponse response= responseOptional.get();
-		HttpServletResponse servletResponse = response.getHttpServletResponse();
-		String cookieHeader = createCookie(request, NONCE_COOKIE_NAME, nonce, NONCE_COOKIE_PATH, NONCE_COOKIE_DOMAIN, CookieHeaderNames.SameSite.Lax, 3600);
-
-		servletResponse.addHeader(SET_COOKIE, cookieHeader);
+		setNonceCookie(request, response, state, nonce);
 
 		return null;
 		// END USER CODE

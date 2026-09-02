@@ -7,9 +7,12 @@ import com.nimbusds.jose.jwk.source.JWKSourceBuilder;
 import com.nimbusds.jose.proc.BadJOSEException;
 import com.nimbusds.jose.proc.JWSVerificationKeySelector;
 import com.nimbusds.jose.proc.SecurityContext;
+import com.nimbusds.jose.util.DefaultResourceRetriever;
+import com.nimbusds.jose.util.ResourceRetriever;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.proc.DefaultJWTClaimsVerifier;
 import com.nimbusds.jwt.proc.DefaultJWTProcessor;
+import oidc.proxies.constants.Constants;
 
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -25,8 +28,12 @@ public final class JWTValidator {
                                         final String jwksEndpointURL,
                                         final int maxClockSkew) throws MalformedURLException, BadJOSEException, ParseException, JOSEException {
 
+        ResourceRetriever resourceRetriever = new DefaultResourceRetriever(
+                Constants.getJWKConnectTimeout().intValue(),
+                Constants.getJWKReadTimeout().intValue()
+        );
 
-        final JWKSource<SecurityContext> jwsKeySource = JWKSourceBuilder.create(new URL(jwksEndpointURL)).build();
+        final JWKSource<SecurityContext> jwsKeySource = JWKSourceBuilder.create(new URL(jwksEndpointURL), resourceRetriever).build();
         final JWTClaimsSet exactMatchJWTClaimsSet = new JWTClaimsSet.Builder().issuer(issuer).build();
         DefaultJWTProcessor<SecurityContext> jwtProcessor = new DefaultJWTProcessor<>();
         final DefaultJWTClaimsVerifier<SecurityContext> jwtClaimsVerifier = new DefaultJWTClaimsVerifier<>(audience, exactMatchJWTClaimsSet, null, null);

@@ -12,7 +12,7 @@ package oidc.actions;
 import com.mendix.systemwideinterfaces.core.IContext;
 import com.mendix.systemwideinterfaces.core.IMendixObject;
 import com.mendix.systemwideinterfaces.core.UserAction;
-import oidc.proxies.ENU_SigningAlgorithm;
+import oidc.proxies.ENUM_SigningAlgorithm;
 
 public class UpdateSigningAlgorithm extends UserAction<java.lang.Void>
 {
@@ -38,9 +38,9 @@ public class UpdateSigningAlgorithm extends UserAction<java.lang.Void>
 	public java.lang.Void executeAction() throws Exception
 	{
 		// BEGIN USER CODE
-		ENU_SigningAlgorithm alg = ENU_SigningAlgorithm.RS256;
+		ENUM_SigningAlgorithm alg = ENUM_SigningAlgorithm.RS256;
 		try {
-		alg = ENU_SigningAlgorithm.valueOf(algorithm);
+		alg = ENUM_SigningAlgorithm.valueOf(algorithm);
 	}catch (Exception ex){
 
 		}

@@ -18,9 +18,15 @@ import static oidc.implementation.CookieUtil.*;
 
 public class GetNonceFromCookie extends UserAction<java.lang.String>
 {
-	public GetNonceFromCookie(IContext context)
+	private final java.lang.String state;
+
+	public GetNonceFromCookie(
+		IContext context,
+		java.lang.String _state
+	)
 	{
 		super(context);
+		this.state = _state;
 	}
 
 	@java.lang.Override
@@ -32,7 +38,8 @@ public class GetNonceFromCookie extends UserAction<java.lang.String>
 			throw new MendixRuntimeException("RuntimeRequest must not be null");
 
 		IMxRuntimeRequest request = requestOptional.get();
-		return getCookie(request, NONCE_COOKIE_NAME);
+		String nonceCookieName = getNonceCookieName(state);
+		return getCookie(request, nonceCookieName);
 		// END USER CODE
 	}
 

@@ -10,6 +10,7 @@
 package oidc.actions;
 
 import com.mendix.core.Core;
+import com.mendix.m2ee.api.IMxRuntimeRequest;
 import com.mendix.m2ee.api.IMxRuntimeResponse;
 import com.mendix.systemwideinterfaces.core.IContext;
 import com.mendix.systemwideinterfaces.core.IMendixObject;
@@ -52,8 +53,14 @@ public class IdPList extends UserAction<java.lang.Void>
 	{
 		// BEGIN USER CODE
 		try {
-
-			String baseUrl = Core.getConfiguration().getApplicationRootUrl();
+			IMxRuntimeRequest request = getContext().getRuntimeRequest().orElse(null);
+			String baseUrl;
+			if (request != null) {
+				// Use request-based URL for multi-domain support
+				baseUrl = URLUtils.getApplicationUrlFromRequest(request);
+			} else {
+				baseUrl = Core.getConfiguration().getApplicationRootUrl();
+			}
 			if (baseUrl == null || baseUrl.isEmpty()) {
 				throw new RuntimeException("Application root URL is empty or null. Application root URL must be configured.");
 			}

@@ -14,16 +14,22 @@ import com.mendix.systemwideinterfaces.core.UserAction;
 import com.mendix.m2ee.api.IMxRuntimeRequest;
 import com.mendix.m2ee.api.IMxRuntimeResponse;
 import com.mendix.systemwideinterfaces.MendixRuntimeException;
-import io.netty.handler.codec.http.cookie.CookieHeaderNames;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Optional;
 import static oidc.implementation.CookieUtil.*;
+import static oidc.implementation.common.URLUtils.*;
 
 public class UnSetNonceCookie extends UserAction<java.lang.Void>
 {
-	public UnSetNonceCookie(IContext context)
+	private final java.lang.String state;
+
+	public UnSetNonceCookie(
+		IContext context,
+		java.lang.String _state
+	)
 	{
 		super(context);
+		this.state = _state;
 	}
 
 	@java.lang.Override
@@ -40,10 +46,7 @@ public class UnSetNonceCookie extends UserAction<java.lang.Void>
 
 		IMxRuntimeRequest request= requestOptional.get();
 		IMxRuntimeResponse response= responseOptional.get();
-		HttpServletResponse servletResponse = response.getHttpServletResponse();
-		String cookieHeader = createCookie(request, NONCE_COOKIE_NAME, "", NONCE_COOKIE_PATH, NONCE_COOKIE_DOMAIN, CookieHeaderNames.SameSite.Lax, 0);
-
-		servletResponse.addHeader(SET_COOKIE, cookieHeader);
+		unsetNonceCookie(request, response, state);
 
 		return null;
 		// END USER CODE

@@ -3,6 +3,8 @@ package oidc.implementation.security;
 import com.mendix.core.Core;
 import com.mendix.core.CoreException;
 import com.mendix.logging.ILogNode;
+import oidc.actions.EncryptString;
+import oidc.actions.DecryptString;
 import com.mendix.systemwideinterfaces.core.IContext;
 import com.mendix.systemwideinterfaces.core.IMendixObject;
 import com.nimbusds.jose.JOSEException;
@@ -19,6 +21,8 @@ import java.security.KeyStoreException;
 
 
 public class KeyStoreHelper {
+
+    private final int KEY_STORE_PASSWORD_SIZE = 16;
     private final IContext context;
     private static final ILogNode _logNode = Core.getLogger(Constants.LOG_NODE);
     public KeyStoreHelper(IContext context){
@@ -35,7 +39,7 @@ public class KeyStoreHelper {
             Core.commit(context,KeyStore.getMendixObject());
             }
 
-            String password = StringUtils.randomString(Constants.KEY_STORE_PASSWORD_SIZE);
+            String password = StringUtils.randomString(KEY_STORE_PASSWORD_SIZE);
             String alias = StringUtils.randomHash();
             IMendixObject keyStoreObj =   createKeyStoreEntity(ClientConfiguration,alias,password);
             KeyStore  ks = securityHelper.generateKeyStore(alias,password,ClientConfiguration.getJWT_Sign_Algorithm().name(),ClientConfiguration.getKeyPair_ExpirationDays());
@@ -65,17 +69,19 @@ public class KeyStoreHelper {
     }
 
     private   String encrypt(String Plain){
-        return Core.microflowCall("Encryption.Encrypt")
-                .inTransaction(true)
-                .withParam("Plain", Plain)
-                .execute(context);
+        try {
+            return new EncryptString(context, Plain).executeAction();
+        } catch (Exception e) {
+            throw new com.mendix.systemwideinterfaces.MendixRuntimeException(e);
+        }
     }
 
     public   String decrypt(String encryption){
-        return Core.microflowCall("Encryption.Decrypt")
-                .inTransaction(true)
-                .withParam("Encrypted", encryption)
-                .execute(context);
+        try {
+            return new DecryptString(context, encryption).executeAction();
+        } catch (Exception e) {
+            throw new com.mendix.systemwideinterfaces.MendixRuntimeException(e);
+        }
     }
 
     public  JWK getJWK(ClientConfiguration ClientConfiguration) throws CoreException {

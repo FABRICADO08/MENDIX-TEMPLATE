@@ -20,7 +20,7 @@ public class SelfGenKeyStoreFile extends UserAction<java.lang.Void>
 	@java.lang.Deprecated(forRemoval = true)
 	private final IMendixObject __ClientConfiguration;
 	private final oidc.proxies.ClientConfiguration ClientConfiguration;
-	private final oidc.proxies.ENU_SigningAlgorithm SigningAlgorithm;
+	private final oidc.proxies.ENUM_SigningAlgorithm SigningAlgorithm;
 	private final java.lang.Boolean IsForceReGenerateKeyPair;
 
 	public SelfGenKeyStoreFile(
@@ -33,7 +33,7 @@ public class SelfGenKeyStoreFile extends UserAction<java.lang.Void>
 		super(context);
 		this.__ClientConfiguration = _clientConfiguration;
 		this.ClientConfiguration = _clientConfiguration == null ? null : oidc.proxies.ClientConfiguration.initialize(getContext(), _clientConfiguration);
-		this.SigningAlgorithm = _signingAlgorithm == null ? null : oidc.proxies.ENU_SigningAlgorithm.valueOf(_signingAlgorithm);
+		this.SigningAlgorithm = _signingAlgorithm == null ? null : oidc.proxies.ENUM_SigningAlgorithm.valueOf(_signingAlgorithm);
 		this.IsForceReGenerateKeyPair = _isForceReGenerateKeyPair;
 	}
 
@@ -45,6 +45,7 @@ public class SelfGenKeyStoreFile extends UserAction<java.lang.Void>
 			//throw new
 			return null;
 		}
+
 		KeyStoreHelper keyStoreHelper = new KeyStoreHelper(getContext());
 		if(ClientConfiguration.getClientConfiguration_KeyStore() == null || this.IsForceReGenerateKeyPair){
 			keyStoreHelper.generateSelfKeyPair(this.ClientConfiguration);

@@ -1,5 +1,7 @@
 package oidc.implementation.common;
 
+import com.mendix.core.Core;
+import com.mendix.logging.ILogNode;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
@@ -20,6 +22,7 @@ import java.util.List;
 
 public final class TokenUtils {
 
+    private static final ILogNode LOG = Core.getLogger(Constants.LOG_NODE);
 
     public static JWT parseJWTFromString(final String encodedJWT) throws ParseException {
         if (encodedJWT == null || encodedJWT.trim().isEmpty()) {
@@ -36,10 +39,41 @@ public final class TokenUtils {
         return JSONObjectUtils.getStringList(parseJWTFromString(encodedJWT).getJWTClaimsSet().getClaims(), claimName);
     }
 
+    public static List<String> getAudiences(final String encodedJWT) throws ParseException {
+        return parseJWTFromString(encodedJWT).getJWTClaimsSet().getAudience();
+    }
+
+    public static boolean isAudienceValid(final String encodedJWT, final String expectedAudience) throws ParseException {
+        return isAudienceValid(parseJWTFromString(encodedJWT).getJWTClaimsSet(), expectedAudience);
+    }
+
+    public static boolean isAudienceValid(final JWTClaimsSet claimsSet, final String expectedAudience) {
+        if (expectedAudience == null || expectedAudience.isBlank()) {
+            return false;
+        }
+        final List<String> audiences = claimsSet.getAudience();
+        if (audiences == null || audiences.isEmpty()) {
+            LOG.error("Audience validation failed. Expected: " + expectedAudience + ", Actual: (no aud claim)");
+            return false;
+        }
+        // Support comma-separated expected audiences
+        String[] expectedValues = expectedAudience.split(",");
+        for (String expected : expectedValues) {
+            if (audiences.contains(expected.trim())) {
+                return true;
+            }
+        }
+        LOG.error("Audience validation failed. Expected: " + expectedAudience + ", Actual: " + audiences);
+        return false;
+    }
+
 
     public static String getDecodedPayload(final String encodedJWT) throws ParseException {
-        JWT jwt = parseJWTFromString(encodedJWT);
-        return jwt.getJWTClaimsSet().toString(true);
+        return parseJWTFromString(encodedJWT).getJWTClaimsSet().toString(true);
+    }
+
+    public static JWTClaimsSet getClaimsSet(final String encodedJWT) throws ParseException {
+        return parseJWTFromString(encodedJWT).getJWTClaimsSet();
     }
 
 
@@ -81,10 +115,5 @@ public final class TokenUtils {
             throw new JOSEException("Unsupported JWK type or algorithm: " + jwkObj.getKeyType() + ", " + jwsAlgorithm);
         }
     }
-
-
-
-
-
 
 }

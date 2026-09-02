@@ -16,6 +16,7 @@ import com.mendix.systemwideinterfaces.core.IContext;
 import com.mendix.systemwideinterfaces.core.ISession;
 import com.mendix.systemwideinterfaces.core.IUser;
 import com.mendix.systemwideinterfaces.core.UserAction;
+import oidc.proxies.constants.Constants;
 
 public class SetSessionData extends UserAction<java.lang.Boolean>
 {
@@ -42,7 +43,7 @@ public class SetSessionData extends UserAction<java.lang.Boolean>
 			if (ctx.getRuntimeResponse().isPresent() && ctx.getRuntimeRequest().isPresent()) {
 				IMxRuntimeResponse response = ctx.getRuntimeResponse().get();
 				IMxRuntimeRequest	request= ctx.getRuntimeRequest().get();
-				Core.addMendixCookies(request,response, session, false);
+				Core.addMendixCookies(request,response, session, Constants.getUseAuthenticationToken());
 				return true;
 			}
 
